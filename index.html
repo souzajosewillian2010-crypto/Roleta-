@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Roleta de Natal 🎄</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle, #0b6623, #033);
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  color: gold;
+}
+
+input, button {
+  padding: 10px;
+  font-size: 16px;
+  margin: 5px;
+}
+
+#roleta {
+  margin: 30px auto;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 10px solid gold;
+  position: relative;
+  overflow: hidden;
+  background: #222;
+}
+
+.fatia {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  transform-origin: 100% 100%;
+}
+
+#seta {
+  font-size: 40px;
+}
+
+#resultado {
+  font-size: 22px;
+  margin-top: 20px;
+  color: gold;
+}
+
+.explosao {
+  animation: explode 1s ease-out forwards;
+}
+
+@keyframes explode {
+  0% { transform: scale(1); }
+  50% { transform: scale(2); opacity: 0.7; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+.final {
+  background: radial-gradient(circle, gold, #b8860b);
+}
+
+.sinais {
+  font-size: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 Roleta de Natal 🎄</h1>
+
+<div>
+  <input id="nome" placeholder="Nome do participante">
+  <button onclick="adicionar()">Adicionar</button>
+</div>
+
+<div id="lista"></div>
+
+<div id="seta">⬇️</div>
+
+<div id="roleta"></div>
+
+<button onclick="girar()">🎡 GIRAR</button>
+
+<div id="resultado"></div>
+<div class="sinais" id="finalIcons"></div>
+
+<script>
+let participantes = [];
+let cores = ["#e74c3c","#2ecc71","#3498db","#f1c40f","#9b59b6","#1abc9c"];
+
+function adicionar() {
+  const nome = document.getElementById("nome").value;
+  if (!nome) return;
+  participantes.push({ nome, cor: cores[Math.floor(Math.random()*cores.length)] });
+  document.getElementById("nome").value = "";
+  atualizarLista();
+  desenharRoleta();
+}
+
+function atualizarLista() {
+  document.getElementById("lista").innerHTML =
+    "Participantes: " + participantes.map(p => p.nome).join(", ");
+}
+
+function desenharRoleta() {
+  const roleta = document.getElementById("roleta");
+  roleta.innerHTML = "";
+  const total = participantes.length;
+
+  participantes.forEach((p, i) => {
+    const fatia = document.createElement("div");
+    fatia.className = "fatia";
+    fatia.style.background = p.cor;
+    fatia.style.transform =
+      `rotate(${i * (360/total)}deg) skewY(${90 - (360/total)}deg)`;
+    roleta.appendChild(fatia);
+  });
+}
+
+function girar() {
+  if (participantes.length < 2) return;
+
+  const roleta = document.getElementById("roleta");
+  const giro = Math.floor(Math.random() * 360) + 720;
+  roleta.style.transition = "transform 3s ease-out";
+  roleta.style.transform = `rotate(${giro}deg)`;
+
+  setTimeout(() => {
+    sortear();
+  }, 3000);
+}
+
+function sortear() {
+  let pool = participantes;
+
+  // FINAL ESPECIAL
+  if (participantes.length === 2) {
+    document.getElementById("finalIcons").innerHTML = "🎅 💰";
+    document.getElementById("roleta").classList.add("final");
+
+    pool = [];
+    for (let i = 0; i < 3; i++) {
+      pool.push(participantes[0], participantes[1]);
+    }
+  }
+
+  const vencedor = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById("resultado").innerText = "🎉 Sorteado: " + vencedor.nome;
+
+  if (participantes.length === 2) {
+    document.getElementById("resultado").classList.add("explosao");
+    setTimeout(() => {
+      document.getElementById("resultado").innerText =
+        "🏆 VENCEDOR: " + vencedor.nome + " 🏆";
+    }, 1000);
+    return;
+  }
+
+  participantes = participantes.filter(p => p.nome !== vencedor.nome);
+  atualizarLista();
+  desenharRoleta();
+}
+</script>
+
+</body>
+</html>
